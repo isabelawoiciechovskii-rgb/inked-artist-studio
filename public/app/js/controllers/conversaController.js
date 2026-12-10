@@ -1,43 +1,68 @@
-// Controller da Tela 4: conversa com o tatuador
-import { buscarTatuador, listarTatuadores } from "../services/tatuadorService.js";
-import { listarMensagens, enviarMensagem, calcularOrcamento } from "../services/mensagemService.js";
-import { mensagemHTML, inicial } from "../views/render.js";
-
-const id = new URLSearchParams(location.search).get("id");
-const tatuador = id ? await buscarTatuador(id) : (await listarTatuadores())[0];
-const nome = tatuador?.UsuarioId?.nome || "Tatuador";
-const caixa = document.getElementById("mensagens");
-
-document.getElementById("avatar").textContent = inicial(nome);
-document.getElementById("nome").textContent = nome;
-document.getElementById("link-perfil").href = "index.html?id=" + tatuador?._id;
-
-function desenhar() {
-    const mensagens = listarMensagens(tatuador._id);
-    const boasVindas = { autor: "tatuador", texto: `E aí! Aqui é ${nome}. Me conta sua ideia: tamanho, local do corpo e se é colorida.`, data: new Date().toISOString() };
-    caixa.innerHTML = [boasVindas, ...mensagens].map(mensagemHTML).join("");
-    caixa.scrollTop = caixa.scrollHeight;
-}
-
-function responder(texto) {
-    const cm = Number((texto.match(/(\d+)\s*cm/i) || [])[1]);
-    let resposta = "Show! Manda uma referência que eu desenho pra você 🖤";
-    if (cm) {
-        const detalhamento = /alto|muito detalh/i.test(texto) ? "alto" : /medio|médio/i.test(texto) ? "medio" : "baixo";
-        const o = calcularOrcamento({ tamanhoCm: cm, detalhamento, colorida: /color/i.test(texto) });
-        resposta = `Pra ${o.tamanhoCm}cm, detalhe ${o.detalhamento}${o.colorida ? ", colorida" : ""}: estimativa de R$ ${o.valorEstimado.toFixed(2)}.`;
+// Conversa privada: sem respostas fictícias do tatuador.
+import { buscarTatuador, listarTatuadores } from '../services/tatuadorService.js';
+import { listarMensagens, enviarMensagem, calcularOrcamento } from '../services/mensagemService.js';
+import { carregarUsuario } from '../services/usuarioService.js';
+import { mensagemHTML, inicial } from '../views/render.js';
+const caixa = document.getElementById('mensagens');
+const campo = document.getElementById('campo-mensagem');
+const erro = document.getElementById('erro-conversa');
+const form = document.getElementById('form-mensagem');
+const seletor = document.getElementById('clientes');
+let tatuador;
+let usuario;
+let souTatuador = false;
+let ocupado = false;
+async function desenhar() {
+    const mensagens = await listarMensagens(tatuador._id);
+    if (souTatuador) {
+        const clientes = [...new Set(mensagens.map(m => m.clienteId))];
+        const selecionado = seletor.value;
+        seletor.replaceChildren(...clientes.map((id, i) => {
+            const option = document.createElement('option'); option.value = id; option.textContent = 'Cliente ' + (i + 1); return option;
+        }));
+        if (clientes.includes(selecionado)) seletor.value = selecionado;
+        document.getElementById('rotulo-conversas').hidden = !clientes.length;
+        campo.disabled = !clientes.length;
     }
-    setTimeout(() => { enviarMensagem(tatuador._id, resposta, "tatuador"); desenhar(); }, 700);
+    const lista = souTatuador ? mensagens.filter(m => m.clienteId === seletor.value) : mensagens;
+    const estavaNoFim = caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < 80;
+    caixa.innerHTML = lista.length ? lista.map(m => mensagemHTML(souTatuador ? { ...m, autor: m.autor === 'tatuador' ? 'tatuado' : 'tatuador' } : m)).join('') : '<p class="vazio">Nenhuma mensagem ainda.</p>';
+    if (estavaNoFim) caixa.scrollTop = caixa.scrollHeight;
 }
-
-function enviar(texto) {
-    if (!texto.trim()) return;
-    enviarMensagem(tatuador._id, texto.trim());
-    desenhar();
-    responder(texto);
+async function enviar(texto) {
+    if (!texto.trim() || ocupado || !usuario) return;
+    ocupado = true; erro.textContent = ''; form.querySelector('button').disabled = true;
+    try {
+        await enviarMensagem(tatuador._id, texto.trim(), souTatuador ? seletor.value : undefined);
+        campo.value = ''; await desenhar(); caixa.scrollTop = caixa.scrollHeight;
+        const cm = Number((texto.match(/(\d+)\s*cm/i) || [])[1]);
+        if (cm) {
+            const detalhamento = /alto|muito detalh/i.test(texto) ? 'alto' : /medio|médio/i.test(texto) ? 'medio' : 'baixo';
+            const o = await calcularOrcamento({ tamanhoCm: cm, detalhamento, colorida: /color/i.test(texto) });
+            document.getElementById('estimativa').textContent = `Orçamento automático: R$ ${o.valorEstimado.toFixed(2)}. Aguarde a confirmação do tatuador.`;
+        }
+    } catch(e) { erro.textContent = e.message; }
+    finally { ocupado = false; form.querySelector('button').disabled = false; }
 }
-
-const campo = document.getElementById("campo-mensagem");
-document.getElementById("form-mensagem").addEventListener("submit", (ev) => { ev.preventDefault(); enviar(campo.value); campo.value = ""; });
-document.getElementById("atalhos").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) enviar(b.textContent); });
-desenhar();
+form.addEventListener('submit', ev => { ev.preventDefault(); enviar(campo.value); });
+document.getElementById('atalhos').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) enviar(b.textContent); });
+seletor.addEventListener('change', () => desenhar().catch(e => { erro.textContent = e.message; }));
+try {
+    const id = new URLSearchParams(location.search).get('id');
+    tatuador = id ? await buscarTatuador(id) : (await listarTatuadores())[0];
+    if (!tatuador) throw new Error('Tatuador não encontrado.');
+    const nome = tatuador.UsuarioId?.nome || 'Tatuador';
+    document.getElementById('avatar').textContent = inicial(nome);
+    document.getElementById('nome').textContent = nome;
+    document.getElementById('link-perfil').href = 'index.html?id=' + encodeURIComponent(tatuador._id);
+    usuario = await carregarUsuario();
+    souTatuador = tatuador.UsuarioId?._id === usuario._id;
+    await desenhar();
+    const timer = setInterval(() => { if (!document.hidden && !ocupado) desenhar().catch(e => { erro.textContent = e.message; }); }, 5000);
+    window.addEventListener('pagehide', () => clearInterval(timer), { once: true });
+} catch(e) {
+    erro.textContent = e.message;
+    campo.disabled = true; form.querySelector('button').disabled = true;
+    document.getElementById('atalhos').hidden = true;
+    if (e.message.includes('Entre na sua conta')) caixa.innerHTML = '<p class="vazio"><a class="btn btn-vermelho" href="perfil-usuario.html">Entrar para conversar</a></p>';
+}

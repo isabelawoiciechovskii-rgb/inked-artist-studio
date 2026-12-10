@@ -1,15 +1,12 @@
 // Camada de serviço: conversa com as rotas /tatuadores do back end
 import { requisicao } from "../config/api.js";
-import { tatuadoresMock } from "./mockData.js";
 
 export async function listarTatuadores() {
-    try { return await requisicao("/tatuadores"); }
-    catch { return tatuadoresMock; }
+    return requisicao("/tatuadores");
 }
 
 export async function buscarTatuador(id) {
-    try { return await requisicao("/tatuadores/" + id); }
-    catch { return tatuadoresMock.find((t) => t._id === id) || null; }
+    return requisicao("/tatuadores/" + encodeURIComponent(id));
 }
 
 // Pesquisa pelo nome, especialidade ou rua do estúdio

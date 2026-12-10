@@ -8,7 +8,9 @@
 <header class="topo"><div class="container"><a class="logo" href="index.html">INK.WALL</a>
 <nav class="nav"><a href="index.html" class="">Perfil</a><a href="portfolio.html" class="">Portfólio</a><a href="pesquisa.html" class="">Buscar</a><a href="conversa.html" class="ativo">Conversa</a><a href="perfil-usuario.html">Eu</a></nav></div></header>
 <main class="chat">
-<div class="chat-topo"><a href="index.html" id="link-perfil"><div class="avatar pequeno" id="avatar">?</div></a><div><strong id="nome"></strong><small>● online agora</small></div></div>
+<div class="chat-topo"><a href="index.html" id="link-perfil"><div class="avatar pequeno" id="avatar">?</div></a><div><strong id="nome"></strong><small id="status-conversa">Conversa privada</small></div></div>
+<label id="rotulo-conversas" hidden>Conversa <select id="clientes"></select></label>
+<p id="erro-conversa" role="alert"></p><p id="estimativa" role="status"></p>
 <div class="mensagens" id="mensagens" aria-live="polite"></div>
 <div class="orcamento-rapido" id="atalhos"><button type="button">Quanto fica 10cm detalhe médio?</button><button type="button">15cm colorida alto detalhe</button><button type="button">Tem horário essa semana?</button></div>
 <form class="form-msg" id="form-mensagem"><input id="campo-mensagem" placeholder="Escreva sua mensagem…" aria-label="Mensagem" autocomplete="off"><button class="btn btn-vermelho" type="submit">Enviar</button></form>

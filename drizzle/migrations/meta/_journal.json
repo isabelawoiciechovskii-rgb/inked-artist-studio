@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796906092552,
+      "tag": "0000_ink_wall_backend",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796906107669,
+      "tag": "0001_secure_artist_replies",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796906184067,
+      "tag": "0002_existing_accounts_profiles",
+      "breakpoints": true
+    }
+  ]
+}

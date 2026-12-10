@@ -32,3 +32,6 @@ use the editor.
 ## Front end (INK.WALL)
 - The user's app is plain HTML/CSS/JS in public/app, layered as config → services → controllers → views; the React "/" route only redirects there. Why: user asked for HTML/CSS mirroring their layered Express API.
 - Keep endpoint paths and JSON keys exactly as in the user's backend models (incl. misspellings like `especialidafdes`, `UsuarioId`). Why: user forbade renaming.
+- Serve the original resource paths through the same-origin `/api/public` transport prefix, with route → controller → services → database layers in `src/backend`; validate authentication, ownership, origin and input inside handlers because the prefix bypasses hosting auth.
+- Persist application data in Cloud with RLS; store Auth access and refresh tokens only in HttpOnly same-origin cookies, and never fake a successful write when the service fails.
+- Treat `tipo` as a profile category, not an authorization role; permissions always depend on verified ownership or conversation participation.

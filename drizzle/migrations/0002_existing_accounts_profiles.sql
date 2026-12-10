@@ -1,0 +1,1 @@
+GRANT INSERT ON public.profiles TO authenticated; CREATE POLICY profiles_insert ON public.profiles FOR INSERT TO authenticated WITH CHECK(id=(select auth.uid()));

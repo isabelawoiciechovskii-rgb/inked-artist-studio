@@ -11,6 +11,7 @@
 <section class="cabecalho-pagina"><h1><span class="spray">Meu</span> perfil</h1><p>Seus dados para conversar e agendar com os tatuadores.</p></section>
 <form class="painel" id="form-usuario" novalidate>
 <h2 id="titulo-form">Criar perfil</h2>
+<button class="btn" type="button" id="btn-login">Já tenho conta</button>
 <div class="campo"><label for="nome">Nome</label><input id="nome" name="nome" required></div>
 <div class="campo"><label for="amail">E-mail</label><input id="amail" name="amail" type="email" required></div>
 <div class="campo" id="campo-senha"><label for="senha">Senha</label><input id="senha" name="senha" type="password" minlength="6"></div>
@@ -18,6 +19,7 @@
 <div class="duas"><div class="campo"><label for="telefone">Telefone</label><input id="telefone" name="telefone" type="tel"></div>
 <div class="campo"><label for="idade">Idade</label><input id="idade" name="idade" type="number" min="18"></div></div>
 <p class="erro" id="erro" role="alert"></p>
+<p id="aviso" role="status"></p>
 <button class="btn btn-vermelho" type="submit">Salvar perfil</button> <button class="btn" type="button" id="btn-cancelar">Cancelar</button>
 </form>
 <section class="painel" id="cartao-usuario" hidden>
