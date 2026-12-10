@@ -36,10 +36,18 @@ export async function autenticar(request: Request, headers: Headers) {
   if (!result?.data.user || result.error) throw new ApiError(401, 'Entre na sua conta para continuar.');
   return { db, user: result.data.user };
 }
-export function conferir<T>(result: { data: T; error: { message: string; code?: string } | null }): T {
+type Resultado<T> = { data: T; error: { message: string; code?: string } | null };
+export function conferir<T>(result: Resultado<T>, nullable: true): T;
+export function conferir<T>(result: Resultado<T>): NonNullable<T>;
+export function conferir<T>(result: Resultado<T>, nullable = false): T {
   if (result.error) {
     console.error('INK.WALL database error', result.error.code);
     throw new ApiError(result.error.code === '42501' ? 403 : 400, result.error.code === '42501' ? 'Você não tem permissão para esta ação.' : 'Não foi possível salvar ou consultar os dados.');
   }
+  if (result.data == null && !nullable) throw new ApiError(404, 'Registro não encontrado ou sem permissão.');
   return result.data;
+}
+
+export function camposDefinidos<T extends object>(dados: T): { [K in keyof T]?: Exclude<T[K], undefined> } {
+  return Object.fromEntries(Object.entries(dados).filter(([, value]) => value !== undefined)) as { [K in keyof T]?: Exclude<T[K], undefined> };
 }

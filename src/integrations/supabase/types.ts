@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      conversas: {
+        Row: {
+          clienteId: string
+          created_at: string
+          tatuadorId: string
+        }
+        ComputedFields: never
+        Insert: {
+          clienteId: string
+          created_at?: string
+          tatuadorId: string
+        }
+        Update: {
+          clienteId?: string
+          created_at?: string
+          tatuadorId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversas_clienteId_fkey"
+            columns: ["clienteId"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversas_tatuadorId_fkey"
+            columns: ["tatuadorId"]
+            isOneToOne: false
+            referencedRelation: "tatuadores"
+            referencedColumns: ["_id"]
+          },
+        ]
+      }
       mensagens: {
         Row: {
           _id: string

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { ApiError, autenticar, conexao, conferir, guardarSessao } from './conexao.server';
-import { cadastroSchema, loginSchema, perfilSchema, tatuadorSchema, portfolioSchema, mensagemSchema, calcularOrcamento } from './regras';
+import { ApiError, autenticar, conexao, conferir, guardarSessao, camposDefinidos } from './conexao.server';
+import { cadastroSchema, loginSchema, perfilSchema, tatuadorSchema, portfolioSchema, mensagemSchema, calcularOrcamento, podeParticipar } from './regras';
 
 export async function executar(request: Request, headers: Headers) {
   const url = new URL(request.url);
@@ -45,7 +45,7 @@ export async function executar(request: Request, headers: Headers) {
   }
   const { db, user } = await autenticar(request, headers);
   async function perfil() {
-    let data = conferir(await db.from('profiles').select('*').eq('id', user.id).maybeSingle());
+    let data = conferir(await db.from('profiles').select('*').eq('id', user.id).maybeSingle(), true);
     if (!data) data = conferir(await db.from('profiles').insert({ id: user.id, nome: String(user.user_metadata['nome'] || 'Usuário').slice(0,100), amail: user.email || '', tipo: 'tatuado' }).select().single());
     return { _id: data.id, usuarioId: data.id, nome: data.nome, amail: user.email || data.amail, tipo: data.tipo, telefone: data.telefone, idade: data.idade };
   }
@@ -56,8 +56,8 @@ export async function executar(request: Request, headers: Headers) {
       const dados = perfilSchema.parse(await body());
       await perfil();
       if (dados.amail && dados.amail !== user.email) throw new ApiError(400, 'O e-mail de acesso não pode ser alterado nesta tela.');
-      conferir(await db.from('profiles').update(dados).eq('id', user.id).select().single());
-      if (dados.nome) conferir(await db.from('tatuadores').update({ UsuarioId: { _id: user.id, nome: dados.nome, tipo: 'tatuador' } }).eq('owner_id', user.id));
+      conferir(await db.from('profiles').update(camposDefinidos(dados)).eq('id', user.id).select().single());
+      if (dados.nome) conferir(await db.from('tatuadores').update({ UsuarioId: { _id: user.id, nome: dados.nome, tipo: 'tatuador' } }).eq('owner_id', user.id), true);
       return perfil();
     }
   }
@@ -68,13 +68,13 @@ export async function executar(request: Request, headers: Headers) {
       return conferir(await db.from('tatuadores').insert({ ...dados, owner_id: user.id, UsuarioId: { _id: user.id, nome: p.nome, tipo: 'tatuador' } }).select().single());
     }
     if (!id) throw new ApiError(400, 'Informe o tatuador.');
-    if (method === 'PUT') return conferir(await db.from('tatuadores').update(tatuadorSchema.partial().parse(await body())).eq('_id', id).eq('owner_id', user.id).select().single());
+    if (method === 'PUT') return conferir(await db.from('tatuadores').update(camposDefinidos(tatuadorSchema.partial().parse(await body()))).eq('_id', id).eq('owner_id', user.id).select().single());
     if (method === 'DELETE') { conferir(await db.from('tatuadores').delete().eq('_id', id).eq('owner_id', user.id).select().single()); return { mensagem: 'Tatuador removido' }; }
   }
   if (recurso === 'portfolios') {
     if (method === 'POST') return conferir(await db.from('portfolios').insert(portfolioSchema.parse(await body())).select().single());
     if (!id) throw new ApiError(400, 'Informe o portfólio.');
-    if (method === 'PUT') return conferir(await db.from('portfolios').update(portfolioSchema.partial().parse(await body())).eq('_id', id).select().single());
+    if (method === 'PUT') return conferir(await db.from('portfolios').update(camposDefinidos(portfolioSchema.partial().parse(await body()))).eq('_id', id).select().single());
     if (method === 'DELETE') { conferir(await db.from('portfolios').delete().eq('_id', id).select().single()); return { mensagem: 'Portfólio removido' }; }
   }
   if (recurso === 'mensagens') {
@@ -87,12 +87,13 @@ export async function executar(request: Request, headers: Headers) {
     }
     if (method === 'POST') {
       const dados = mensagemSchema.parse(await body());
-      const artist = conferir(await db.from('tatuadores').select('owner_id').eq('_id', dados.tatuadorId).maybeSingle());
+      const artist = conferir(await db.from('tatuadores').select('owner_id').eq('_id', dados.tatuadorId).maybeSingle(), true);
       if (!artist) throw new ApiError(404, 'Tatuador não encontrado');
       const isArtist = artist.owner_id === user.id;
       const clienteId = isArtist ? dados.clienteId : user.id;
       if (!clienteId) throw new ApiError(400, 'Escolha a conversa do cliente.');
-      if (!isArtist && dados.clienteId && dados.clienteId !== user.id) throw new ApiError(403, 'Você só pode enviar mensagens na sua conversa.');
+      if (!podeParticipar(dados.clienteId || clienteId, artist.owner_id, user.id)) throw new ApiError(403, 'Você só pode enviar mensagens na sua conversa.');
+      if (!isArtist) conferir(await db.from('conversas').upsert({ tatuadorId: dados.tatuadorId, clienteId }, { onConflict: 'tatuadorId,clienteId', ignoreDuplicates: true }), true);
       return conferir(await db.from('mensagens').insert({ tatuadorId: dados.tatuadorId, clienteId, sender_id: user.id, texto: dados.texto, autor: isArtist ? 'tatuador' : 'tatuado' }).select('_id,tatuadorId,clienteId,autor,texto,data').single());
     }
   }

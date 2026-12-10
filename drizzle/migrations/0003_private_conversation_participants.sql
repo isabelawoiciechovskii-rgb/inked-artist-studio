@@ -1,0 +1,7 @@
+CREATE TABLE public.conversas ("tatuadorId" text NOT NULL REFERENCES public.tatuadores(_id) ON DELETE CASCADE, "clienteId" uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY("tatuadorId","clienteId"));
+GRANT SELECT,INSERT ON public.conversas TO authenticated; GRANT ALL ON public.conversas TO service_role;
+ALTER TABLE public.conversas ENABLE ROW LEVEL SECURITY;
+CREATE POLICY conversas_read ON public.conversas FOR SELECT TO authenticated USING("clienteId"=(select auth.uid()) OR "tatuadorId" IN(SELECT _id FROM public.tatuadores WHERE owner_id=(select auth.uid())));
+CREATE POLICY conversas_insert ON public.conversas FOR INSERT TO authenticated WITH CHECK("clienteId"=(select auth.uid()));
+CREATE INDEX conversas_client_idx ON public.conversas("clienteId",created_at);
+ALTER POLICY mensagens_insert ON public.mensagens WITH CHECK(sender_id=(select auth.uid()) AND ((autor='tatuado' AND "clienteId"=(select auth.uid())) OR (autor='tatuador' AND "tatuadorId" IN(SELECT _id FROM public.tatuadores WHERE owner_id=(select auth.uid())) AND EXISTS(SELECT 1 FROM public.conversas c WHERE c."tatuadorId"=mensagens."tatuadorId" AND c."clienteId"=mensagens."clienteId"))));

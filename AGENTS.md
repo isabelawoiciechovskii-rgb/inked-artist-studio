@@ -35,3 +35,4 @@ use the editor.
 - Serve the original resource paths through the same-origin `/api/public` transport prefix, with route → controller → services → database layers in `src/backend`; validate authentication, ownership, origin and input inside handlers because the prefix bypasses hosting auth.
 - Persist application data in Cloud with RLS; store Auth access and refresh tokens only in HttpOnly same-origin cookies, and never fake a successful write when the service fails.
 - Treat `tipo` as a profile category, not an authorization role; permissions always depend on verified ownership or conversation participation.
+- Store conversation membership in a separate `conversas` table; message policies must not query their own table, to avoid recursive RLS checks.

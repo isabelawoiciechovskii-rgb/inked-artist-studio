@@ -7,10 +7,6 @@ export function usuarioAtual() {
     return usuario;
 }
 
-function guardar(usuario) {
-    return usuario;
-}
-
 export async function cadastrarUsuario(dados) {
     const resultado = await requisicao("/cadastro", { method: "POST", body: JSON.stringify(dados) });
     if (!resultado.confirmarEmail) await carregarUsuario();
