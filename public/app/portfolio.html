@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfólio | INK.WALL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/pages.css">
+</head><body>
+<header class="topo"><div class="container"><a class="logo" href="index.html">INK.WALL</a>
+<nav class="nav"><a href="index.html" class="">Perfil</a><a href="portfolio.html" class="ativo">Portfólio</a><a href="pesquisa.html" class="">Buscar</a><a href="conversa.html" class="">Conversa</a></nav></div></header>
+<main class="container">
+<section class="cabecalho-pagina"><h1><span class="spray">Portfólio</span></h1><p>Trabalhos de <strong id="nome-tatuador"></strong>. Toque numa peça para ver os detalhes.</p></section>
+<div class="filtros" id="filtros"></div>
+<section class="grade" id="grade"></section>
+</main>
+<div class="modal" id="modal"><div class="caixa"><div id="modal-peca"></div><h2 id="modal-titulo"></h2><p id="modal-descricao"></p>
+<a class="btn btn-vermelho" id="link-conversa" href="conversa.html">Quero essa</a> <button class="btn" data-fechar>Fechar</button></div></div>
+<script type="module" src="js/controllers/portfolioController.js"></script></body></html>

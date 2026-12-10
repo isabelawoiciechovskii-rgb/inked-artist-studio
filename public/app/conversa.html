@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversa | INK.WALL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/pages.css">
+</head><body>
+<header class="topo"><div class="container"><a class="logo" href="index.html">INK.WALL</a>
+<nav class="nav"><a href="index.html" class="">Perfil</a><a href="portfolio.html" class="">Portfólio</a><a href="pesquisa.html" class="">Buscar</a><a href="conversa.html" class="ativo">Conversa</a></nav></div></header>
+<main class="chat">
+<div class="chat-topo"><a href="index.html" id="link-perfil"><div class="avatar pequeno" id="avatar">?</div></a><div><strong id="nome"></strong><small>● online agora</small></div></div>
+<div class="mensagens" id="mensagens" aria-live="polite"></div>
+<div class="orcamento-rapido" id="atalhos"><button type="button">Quanto fica 10cm detalhe médio?</button><button type="button">15cm colorida alto detalhe</button><button type="button">Tem horário essa semana?</button></div>
+<form class="form-msg" id="form-mensagem"><input id="campo-mensagem" placeholder="Escreva sua mensagem…" aria-label="Mensagem" autocomplete="off"><button class="btn btn-vermelho" type="submit">Enviar</button></form>
+</main>
+<script type="module" src="js/controllers/conversaController.js"></script></body></html>

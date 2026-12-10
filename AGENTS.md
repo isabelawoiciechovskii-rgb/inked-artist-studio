@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Front end (INK.WALL)
+- The user's app is plain HTML/CSS/JS in public/app, layered as config → services → controllers → views; the React "/" route only redirects there. Why: user asked for HTML/CSS mirroring their layered Express API.
+- Keep endpoint paths and JSON keys exactly as in the user's backend models (incl. misspellings like `especialidafdes`, `UsuarioId`). Why: user forbade renaming.

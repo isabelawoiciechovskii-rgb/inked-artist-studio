@@ -1,0 +1,64 @@
+/* Camada de estilos específicos de cada tela */
+/* Tela 1 - perfil */
+.perfil{display:flex;gap:40px;align-items:center;padding:48px 0 28px;flex-wrap:wrap}
+.perfil .avatar{width:150px;height:150px;font-size:4rem}
+.perfil h1{font-size:2.6rem;line-height:1}
+.perfil .usuario{color:var(--cinza);margin:4px 0 14px}
+.stats{display:flex;gap:28px;margin-bottom:14px}
+.stats b{font-family:var(--f-display);font-size:1.6rem;color:var(--vermelho);display:block;line-height:1}
+.stats span{font-size:.8rem;color:var(--cinza);text-transform:uppercase;letter-spacing:.1em}
+.bio{max-width:520px;line-height:1.5;margin-bottom:12px}
+.acoes{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap}
+.destaques{display:flex;gap:22px;padding:18px 0 28px;border-bottom:1px solid var(--grafite);overflow-x:auto}
+.destaque{text-align:center;font-size:.8rem;color:var(--cinza)}
+.destaque i{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;border:2px solid var(--vermelho);font-style:normal;font-family:var(--f-titulo);font-size:1.4rem;color:var(--branco);margin-bottom:6px;background:var(--carvao)}
+.abas{display:flex;justify-content:center;gap:40px;padding:14px 0;font-family:var(--f-display);letter-spacing:.15em}
+.abas .ativo{color:var(--vermelho);border-top:2px solid var(--vermelho);padding-top:10px;margin-top:-16px}
+/* Grade (perfil e portfólio) */
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-bottom:40px}
+.peca{position:relative;aspect-ratio:1;overflow:hidden;background:var(--carvao);cursor:pointer}
+.peca img{width:100%;height:100%;object-fit:cover;filter:grayscale(.3) contrast(1.1)}
+.peca .arte{width:100%;height:100%;display:grid;place-items:center;text-align:center;padding:12px;font-family:var(--f-titulo);font-size:1.4rem}
+.peca .info{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.9));display:flex;flex-direction:column;justify-content:flex-end;padding:14px;opacity:0;transition:.2s}
+.peca:hover .info{opacity:1}
+.peca .info strong{font-family:var(--f-display);font-size:1.3rem;letter-spacing:.08em}
+.peca .info small{color:var(--vermelho);font-family:var(--f-display);letter-spacing:.1em}
+/* Tela 2 - portfólio */
+.cabecalho-pagina{padding:48px 0 22px}
+.cabecalho-pagina h1{font-size:3.2rem;line-height:1}
+.cabecalho-pagina p{color:var(--cinza);margin-top:8px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:22px}
+.filtros button{font-family:var(--f-display);letter-spacing:.1em;font-size:1rem;background:transparent;color:var(--branco);border:2px solid var(--grafite);padding:6px 14px;cursor:pointer}
+.filtros button.ativo,.filtros button:hover{border-color:var(--vermelho);color:var(--vermelho)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;place-items:center;z-index:50;padding:20px}
+.modal.aberto{display:grid}
+.modal .caixa{background:var(--carvao);border:3px solid var(--vermelho);max-width:560px;width:100%;padding:22px}
+.modal .caixa .peca{cursor:default;margin-bottom:16px}
+.modal h2{font-size:2rem}
+.modal p{color:var(--cinza);margin:8px 0 18px;line-height:1.5}
+/* Tela 3 - pesquisa */
+.busca{display:flex;align-items:center;gap:12px;border:3px solid var(--branco);background:var(--carvao);padding:6px 6px 6px 18px;transform:skew(-4deg);margin-bottom:26px}
+.busca input{flex:1;background:transparent;border:0;outline:0;color:var(--branco);font-family:var(--f-texto);font-size:1.1rem;padding:10px 0;transform:skew(4deg)}
+.busca:focus-within{border-color:var(--vermelho)}
+.resultados{display:flex;flex-direction:column;gap:12px;padding-bottom:40px}
+.resultado{display:flex;align-items:center;gap:18px;padding:14px;background:var(--carvao);border-left:5px solid var(--vermelho);transition:.15s}
+.resultado:hover{transform:translateX(6px);background:var(--grafite)}
+.resultado .dados{flex:1;min-width:0}
+.resultado strong{font-family:var(--f-display);font-size:1.4rem;letter-spacing:.06em}
+.resultado p{color:var(--cinza);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Tela 4 - conversa */
+.chat{display:flex;flex-direction:column;height:calc(100vh - 64px);max-width:720px;margin:0 auto;border-left:1px solid var(--grafite);border-right:1px solid var(--grafite)}
+.chat-topo{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:2px solid var(--vermelho);background:var(--carvao)}
+.chat-topo strong{font-family:var(--f-display);font-size:1.4rem;letter-spacing:.06em;display:block}
+.chat-topo small{color:var(--vermelho)}
+.mensagens{flex:1;overflow-y:auto;padding:22px 18px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:72%;padding:10px 14px;line-height:1.45;font-size:.95rem}
+.msg.recebida{align-self:flex-start;background:var(--grafite);border-radius:2px 16px 16px 16px}
+.msg.enviada{align-self:flex-end;background:var(--vermelho);color:var(--preto);font-weight:500;border-radius:16px 2px 16px 16px}
+.msg time{display:block;font-size:.7rem;opacity:.6;margin-top:4px}
+.form-msg{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--grafite);background:var(--carvao)}
+.form-msg input{flex:1;background:var(--preto);border:2px solid var(--grafite);color:var(--branco);padding:12px 14px;font-family:var(--f-texto);font-size:1rem;outline:0}
+.form-msg input:focus{border-color:var(--vermelho)}
+.orcamento-rapido{display:flex;gap:8px;padding:0 18px 12px;flex-wrap:wrap;background:var(--carvao)}
+.orcamento-rapido button{font-size:.8rem;background:transparent;border:1px dashed var(--vermelho);color:var(--branco);padding:5px 10px;cursor:pointer;font-family:var(--f-texto)}
+@media (max-width:640px){.grade{grid-template-columns:repeat(2,1fr)}.perfil{gap:20px}.perfil h1{font-size:2rem}.nav a{padding:6px 7px;font-size:.95rem}.logo{font-size:1.3rem}.msg{max-width:85%}}
