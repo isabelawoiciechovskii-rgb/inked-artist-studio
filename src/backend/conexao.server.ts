@@ -13,10 +13,11 @@ export function conexao(token?: string) {
   } } });
 }
 export function cookie(request: Request, name: string) { return (request.headers.get('cookie') || '').split(';').map(x => x.trim()).find(x => x.startsWith(name + '='))?.slice(name.length + 1); }
-export function guardarSessao(headers: Headers, request: Request, session: Session | null) {
-  const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
+export function guardarSessao(headers: Headers, _request: Request, session: Session | null) {
+  // A prévia roda embutida em outra página: cookies SameSite=Lax não são enviados nesse contexto, então a sessão usa SameSite=None + Partitioned.
   for (const [name, value, age] of [['ink_access', session?.access_token || '', session?.expires_in || 0], ['ink_refresh', session?.refresh_token || '', session ? 2592000 : 0]] as const) {
-    headers.append('Set-Cookie', `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${secure}`);
+    headers.append('Set-Cookie', `${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+    headers.append('Set-Cookie', `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=${age}`);
   }
 }
 export async function autenticar(request: Request, headers: Headers) {
