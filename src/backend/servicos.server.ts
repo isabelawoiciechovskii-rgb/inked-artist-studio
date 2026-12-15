@@ -27,7 +27,8 @@ export async function executar(request: Request, headers: Headers) {
   if (recurso === 'login' && method === 'POST') {
     const dados = loginSchema.parse(await body());
     const result = await conexao().auth.signInWithPassword({ email: dados.email, password: dados.senha });
-    if (result.error || !result.data.session) throw new ApiError(401, 'E-mail ou senha inválidos, ou e-mail ainda não confirmado.');
+    if (result.error?.code === 'email_not_confirmed') throw new ApiError(401, 'Seu e-mail ainda não foi confirmado. Abra o link que enviamos para a sua caixa de entrada (olhe também o spam) e depois entre de novo.');
+    if (result.error || !result.data.session) throw new ApiError(401, 'E-mail ou senha incorretos.');
     guardarSessao(headers, request, result.data.session);
     return { mensagem: 'Login realizado', usuario: { _id: result.data.user.id, nome: result.data.user.user_metadata['nome'] || 'Usuário' } };
   }
