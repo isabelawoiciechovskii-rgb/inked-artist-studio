@@ -12,7 +12,15 @@ export async function executar(request: Request, headers: Headers) {
     const dados = cadastroSchema.parse(await body());
     const { senha, amail, ...meta } = dados;
     const result = await conexao().auth.signUp({ email: amail, password: senha, options: { data: meta, emailRedirectTo: new URL('/app/perfil-usuario.html', url).href } });
-    if (result.error || !result.data.user) throw new ApiError(400, 'Não foi possível cadastrar. Confira os dados ou tente entrar na conta existente.');
+    if (result.error || !result.data.user) {
+      const code = result.error?.code;
+      console.error('INK.WALL signup failed', code);
+      if (code === 'weak_password') throw new ApiError(400, 'Essa senha é muito comum e fácil de adivinhar. Escolha outra, misturando letras, números e símbolos.');
+      if (code === 'user_already_exists' || code === 'email_exists') throw new ApiError(400, 'Já existe uma conta com este e-mail. Use "Já tenho conta" para entrar.');
+      if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') throw new ApiError(429, 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.');
+      if (code === 'email_address_invalid' || code === 'validation_failed') throw new ApiError(400, 'Este e-mail não foi aceito. Confira se está digitado corretamente.');
+      throw new ApiError(400, 'Não foi possível cadastrar. Confira os dados ou tente entrar na conta existente.');
+    }
     guardarSessao(headers, request, result.data.session);
     return { _id: result.data.user.id, ...meta, amail, confirmarEmail: !result.data.session, mensagem: result.data.session ? 'Perfil criado.' : 'Confira seu e-mail para confirmar o cadastro e depois entre na sua conta.' };
   }
